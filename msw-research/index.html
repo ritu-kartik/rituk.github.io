@@ -728,24 +728,7 @@ if(evidence){
  });
 }
 
-// Remove source sidebars and external source links from every non-reference page.
-document.querySelectorAll('main .tab').forEach(section=>{
- if(section.id==='evidence')return;
- section.querySelectorAll('.nlink-list,.journey-sources').forEach(x=>x.remove());
- section.querySelectorAll('details.chart-note').forEach(x=>x.remove());
- section.querySelectorAll('.chart').forEach(chart=>{
-   const heading=chart.querySelector('h2,h3')?.textContent.trim()||'';
-   if(/^(?:Evidence and framing|Where the evidence comes from|New Research Used in the Cost Examples|Primary evidence|Robustness model sources|Sources and definitions|Daily Input References and Estimate Rules)$/i.test(heading))chart.remove();
- });
- section.querySelectorAll('a[href^="http"]').forEach(a=>a.remove());
- // Quiet, informative captions only; source metadata is in the separate source register.
- section.querySelectorAll('.caption').forEach(el=>{
-   if(el.classList.contains('inventory-count'))return;
-   const value=(el.textContent||'').trim();
-   if(!value)return;
-   if(/(?:source:|source and limits|CPCB (?:Table|Annual)|https?:\/\/|refer to|World Bank|planning case|prepared from|source link)/i.test(value))el.remove();
- });
-});
+// Preserve local evidence links, chart captions and source limitations; the source register is supplemental.
 
 if(evidence){
  const srcDiv=document.createElement('div');srcDiv.className='chart references-register';
@@ -773,13 +756,13 @@ if(evidence){
 
 // Model logic: retain editable calculator and key results; remove unrelated explanation blocks.
 const robustness=$e('robustness');if(robustness){
- robustness.querySelectorAll('details').forEach(x=>x.remove());
+ // Keep model assumptions and chart source notes.
  const note=robustness.querySelector('.note');shortText(note,'Availability, feedstock and downstream handling act together to limit processing.');
  const explanation=robustness.querySelector('.purpose');if(explanation)shortText(explanation,'Change the settings to compare the bottlenecks.');
 }
 const supply=$e('supply');if(supply){
  const note=supply.querySelector('.note');shortText(note,'Repair time includes diagnosis, spare waiting, installation and restart.');
- const details=supply.querySelectorAll('details');details.forEach(x=>x.remove());
+ // Keep model assumptions and chart source notes.
 }
 const econ=$e('economics');if(econ){
  const banner=econ.querySelector('.defence-banner p');shortText(banner,'Use the examples to see how downtime affects processed tonnes and operating costs.');
@@ -822,18 +805,7 @@ const ngcomp=$e('nagpurcompare');if(ngcomp){
  if(redundant){const details=document.createElement('details');details.className='optional-section';details.innerHTML='<summary>Commissioning checkpoints</summary>';redundant.parentNode.insertBefore(details,redundant);details.append(redundant)}
 }
 
-// Remove publication metadata from presentation tables and methods.
-document.querySelectorAll('main .tab:not(#evidence) table').forEach(tbl=>{
- const heads=Array.from(tbl.querySelectorAll('thead th'));
- const drop=[];
- heads.forEach((th,i)=>{if(/^(?:source|source category|source date|evidence source|citation)$/i.test(th.textContent.trim()))drop.push(i)});
- drop.reverse().forEach(i=>{
-  tbl.querySelectorAll('tr').forEach(row=>{
-    const cells=Array.from(row.children).filter(x=>/^(TH|TD)$/.test(x.tagName));
-    if(cells[i])cells[i].remove();
-  });
- });
-});
+// Preserve source columns in evidence tables, including source dates.
 document.querySelectorAll('main .tab:not(#evidence) details summary').forEach(el=>{
  if(/assumptions.*sources|sources.*adjustments/i.test(el.textContent))el.textContent='Scenario assumptions';
 });
@@ -1328,7 +1300,7 @@ for(const [a,b] of edits){
   for(const node of nodes){if(node.nodeValue.includes(a))node.nodeValue=node.nodeValue.replaceAll(a,b);}
 }
 // Remove on-page reference link collections; the Sources tab carries the source register.
-if(flow) flow.querySelectorAll('.nlink-list').forEach(el=>el.remove());
+// Keep case-level citations.
 const css=document.createElement('style');
 css.textContent=`
 #nagpurflow .nagpur-merged-heading{font-size:21px;font-weight:750;margin:26px 0 16px;color:var(--text-bright)}
@@ -1352,7 +1324,7 @@ document.head.append(css);
     if(el.textContent.includes('28 tonnes/day is a reported CBG'))el.remove();
   });
   // References remain in the separate Sources tab.
-  root.querySelectorAll('.nlink-list').forEach(el=>el.remove());
+  // Keep case-level citations.
 })();
 
 
@@ -2091,7 +2063,7 @@ function setMenu(open){content.hidden=narrow.matches&&!open;mobile.setAttribute(
 setMenu(false);narrow.addEventListener('change',()=>setMenu(false));mobile.onclick=()=>setMenu(content.hidden);
 const groupFor=new Map();
 defs.forEach(d=>{const ids=d[1].filter(id=>ordered.includes(id));if(!ids.length)return;const g=document.createElement('section');g.className='eng-group';const h=document.createElement('h3');h.textContent=d[0];g.appendChild(h);ids.forEach(id=>{groupFor.set(id,d);const b=buttons.get(id);b.textContent=labels[id];g.appendChild(b);b.onclick=()=>go(id);});content.appendChild(g);});
-search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();let total=0;content.querySelectorAll('.eng-group').forEach(g=>{let n=0;g.querySelectorAll('.nav-btn').forEach(b=>{const match=(b.textContent+' '+g.querySelector('h3').textContent).toLowerCase().includes(q);b.style.display=match?'':'none';if(match)n++;});g.hidden=!n;total+=n;});document.getElementById('eng-no-results').hidden=!!total;});
+// The keyword-aware search handler below owns filtering.
 const journey=document.getElementById('journey');if(journey){const oldIntro=journey.querySelector('.thoughtmap-guide');if(oldIntro)oldIntro.remove();const oldArchive=journey.querySelector(':scope > details');if(oldArchive){const archive=document.createElement('section');archive.className='eng-archive';const h=document.createElement('h2');h.className='eng-archive-title';h.textContent='Research development';archive.appendChild(h);oldArchive.querySelector(':scope > summary')?.remove();while(oldArchive.firstChild)archive.appendChild(oldArchive.firstChild);oldArchive.replaceWith(archive);}journey.insertAdjacentHTML('afterbegin',"<div class=\"eng-home\"><section class=\"eng-hero\"><h2>Maximizing operational availability in Indian waste treatment infrastructure</h2><p>Installed capacity is not the same as waste actually processed. This research investigates when equipment recovery, feedstock preparation and downstream handling increase effective treatment.</p><p style=\"margin-top:8px\"><strong>Research question:</strong> When does restoring lost treatment capacity increase throughput, and when should other constraints be addressed first?</p></section>\n<section class=\"eng-home-panel\"><h3>India’s reported municipal waste balance</h3><p>Historical CPCB reporting, 2020–21. Quantities in tonnes per day.</p><div class=\"kpi-row\"><div class=\"kpi-box\" style=\"border-left:4px solid var(--accent-cyan)\"><div class=\"kpi-label\">Waste generated</div><div class=\"kpi-num\">160,038.9</div></div><div class=\"kpi-box\" style=\"border-left:4px solid var(--accent-emerald)\"><div class=\"kpi-label\">Reported treatment</div><div class=\"kpi-num\">79,956.3</div></div><div class=\"kpi-box\" style=\"border-left:4px solid var(--accent-rose)\"><div class=\"kpi-label\">Accounting residual</div><div class=\"kpi-num\">50,655.4</div></div></div><div class=\"eng-fate\" role=\"img\" aria-label=\"Reported treatment 49.96 percent, landfill 18.39 percent, accounting residual 31.65 percent\"><span style=\"width:49.96%;background:var(--accent-emerald)\"></span><span style=\"width:18.39%;background:var(--accent-cyan)\"></span><span style=\"width:31.65%;background:var(--accent-rose)\"></span></div><div class=\"eng-fate-key\"><span><i style=\"background:var(--accent-emerald)\"></i>Treated: 50.0%</span><span><i style=\"background:var(--accent-cyan)\"></i>Landfilled: 18.4%</span><span><i style=\"background:var(--accent-rose)\"></i>Accounting residual: 31.7%</span></div><p style=\"margin-top:10px\">The residual is not a direct measurement of dumping or environmental leakage. <a href=\"#overview\" data-eng-target=\"overview\">Review the waste data</a> · <a href=\"#evidence\" data-eng-target=\"evidence\">Sources and definitions</a></p></section>\n<div class=\"eng-home-grid\"><section><h3>What the research establishes</h3><ul><li>Reported generation exceeds recorded treatment and landfill quantities.</li><li>Indian plant cases identify technical, institutional and downstream constraints, but not national mechanical failure frequencies.</li><li>Scenario analysis shows that restoring capacity may not increase throughput when suitable feedstock or downstream handling is limiting.</li></ul><div class=\"eng-links\"><a href=\"#contributions\" data-eng-target=\"contributions\">Findings and contributions</a><a href=\"#nagpurcompare\" data-eng-target=\"nagpurcompare\">Nagpur facility comparison</a></div></section><section><h3>Research method and engineering application</h3><p>Published facility evidence and system dynamics scenarios connect operating constraints with throughput and backlog.</p><div class=\"eng-flow\"><div><b>Suitable feedstock</b>Quantity and quality</div><div><b>Usable capacity</b>Failures and recovery</div><div><b>Downstream handling</b>Output routes and storage</div></div><p>Evaluate reliability, maintainability, manufacturing, procurement, imports, OEM support and service networks, subject to lifecycle cost, safety and environmental compliance.</p><div class=\"eng-links\"><a href=\"#research\" data-eng-target=\"research\">Research method and questions</a><a href=\"#robustness\" data-eng-target=\"robustness\">Test capacity and reliability scenarios</a></div></section></div>\n<section class=\"eng-home-panel\"><h3>Engineering resources</h3><div class=\"eng-home-grid\" style=\"margin:0\"><div class=\"eng-links\"><a href=\"#atlas\" data-eng-target=\"atlas\">Indian facility inventory</a><span>Search reported facility records by technology and status.</span><a href=\"#failures\" data-eng-target=\"failures\">Plant failures and constraints</a><span>Review reported technical and commercial barriers.</span><a href=\"#equipment\" data-eng-target=\"equipment\">Equipment engineering and failures</a><span>Investigate failure mechanisms and engineering responses.</span></div><div class=\"eng-links\"><a href=\"#supply\" data-eng-target=\"supply\">Spare parts, procurement and repairs</a><span>Test the effect of waiting and repair time.</span><a href=\"#economics\" data-eng-target=\"economics\">Downtime costs</a><span>Examine illustrative cost and throughput effects.</span><a href=\"#future\" data-eng-target=\"future\">Future implications and proposed pilot</a><span>Explore further development and measurement requirements.</span></div></div></section>\n<section class=\"eng-home-panel\"><h3>Evidence and scope</h3><p><strong>Completed thesis research:</strong> Historical waste accounting, published facility cases and exploratory system dynamics analysis. <strong>Independent development:</strong> Expanded equipment engineering evidence, industrial availability framework and proposed pilots. Simulated outcomes are not measured plant improvements.</p></section></div>");}
 const related={journey:['research','contributions','overview'],research:['contributions','robustness','evidence'],contributions:['nagpurcompare','robustness','future'],overview:['chain','states','atlas'],chain:['recycling','equipment','nagpurflow'],states:['legacy','atlasmap','evidence'],legacy:['atlas','recycling'],recycling:['equipment','gates'],sbm2:['overview','legacy'],atlas:['atlasmap','failures'],atlasmap:['atlas','nagpurcompare'],atlaswte:['equipment','failures','assets'],atlasbio:['equipment','nagpurcompare'],atlasorganic:['equipment','recycling'],atlasintegrated:['equipment','recycling'],atlascd:['equipment','gates'],assets:['atlaswte','failures'],failures:['nagpurcompare','equipment','reg'],nagpurflow:['nagpurcompare','robustness'],nagpurcompare:['equipment','robustness','contributions'],reg:['failures','economics'],equipment:['supply','robustness','economics'],supply:['robustness','economics','equipment'],robustness:['supply','contributions','gates'],economics:['supply','gates'],gates:['future','equipment'],future:['contributions','evidence'],evidence:['research','journey']};
 function link(id,label){const a=document.createElement('a');a.href='#'+id;a.dataset.engTarget=id;a.textContent=label||labels[id]||id;return a;}
