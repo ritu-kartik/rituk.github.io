@@ -1,0 +1,28 @@
+name: Portfolio static checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [audit/conservative-refactor-2026-12-01]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check HTML structure, local links, JSON, and JavaScript syntax
+        run: python tests/static_smoke.py
