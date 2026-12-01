@@ -28,18 +28,19 @@ This report is a preliminary source inspection, **not** a completed browser regr
 The workflow .github/workflows/deploy.yml deploys on push to main and manual workflow_dispatch. The audit branch is not automatically deployed by the push trigger.
 
 ## Refactoring and test infrastructure added
-- Consolidated the In Phase and ModuForge stylesheet blocks without changing declaration order.
+- Consolidated the In Phase (4 → 1), ModuForge (2 → 1), and research dashboard (15 → 1) stylesheet blocks without changing declaration order.
 - Added tests/static_smoke.py to inspect actual parsed HTML IDs, local links, embedded JSON and JavaScript syntax.
-- Added a pull-request/branch GitHub Actions smoke-test workflow; no successful CI run has yet been observed.
+- Added a pull-request/branch GitHub Actions smoke-test workflow; successful static CI runs observed.
+- Added Chromium screenshot/runtime baseline comparison with independent local servers for main and audit branch, screenshot artifacts, JS error comparison, overflow detection, and seven homepage viewport widths. Browser CI execution is still pending verification.
 - The earlier claim of six duplicated dashboard IDs was a false positive caused by matching JavaScript source text as HTML; this report corrects that claim.
 
 ## Validation status
 - GitHub repository access: confirmed.
 - Source file inventory: confirmed.
 - Static counts: completed for all five HTML pages; duplicate ID findings from source regex were not confirmed in actual HTML DOM.
-- Browser screenshot baselines: NOT performed.
+- Browser screenshot baselines: automated workflow added; final results not yet verified.
 - Browser console: NOT tested.
-- Playwright/mobile viewport tests: NOT performed.
+- Playwright/mobile viewport tests: automated workflow added; final results not yet verified.
 - HTML/CSS/JS linters: NOT performed. Static smoke script added but execution results not yet verified.
 - Accessibility audit: NOT performed.
 - Performance measurements: NOT performed.
