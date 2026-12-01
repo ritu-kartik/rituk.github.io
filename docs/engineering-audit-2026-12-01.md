@@ -1,0 +1,49 @@
+# Portfolio engineering audit — 2026-12-01
+
+## Scope and baseline
+Repository: ritu-kartik/rituk.github.io
+Baseline commit: 51f0b4125994e0dc752665ab1e8d24cbdc789e49
+This report is a preliminary source inspection, **not** a completed browser regression audit. Production branch is unchanged.
+
+## Inventory
+- index.html (340,154 bytes)
+- msw-research/index.html (1,006,963 bytes)
+- in-phase/index.html (36,532 bytes)
+- engineering-capability/index.html (11,288 bytes)
+- moduforge/index.html (10,284 bytes)
+- assets/ritu-share-card.svg
+- .github/workflows/deploy.yml
+
+## Findings
+| Severity | Finding | Evidence | Recommendation |
+| --- | --- | --- | --- |
+| High (potential) | Repeated ID values in dashboard | 'm', 'c', 'journey', 'failures', 'facilitymap', 'contributions' each appear more than once in source | Inspect DOM contexts and script references; resolve only actual conflicting IDs |
+| Medium | Inline event handlers | 21 onclick attributes in index.html and 46 in msw-research/index.html | Inventory behavior and gradually replace only with tested listeners |
+| Medium | Override complexity | 81 !important occurrences in index.html | Review cascade and remove only demonstrably redundant declarations |
+| Medium | Fragmented styling | 15 style blocks in dashboard; 4 in In Phase | Preserve cascade order if consolidating |
+| Medium | Large single-document dashboard | 1,006,963 bytes | Profile load/render costs before extracting assets |
+| Low | Single-file application structure | CSS and JS embedded in pages | Consider modularization only if test coverage supports it |
+
+## Deployment
+The workflow .github/workflows/deploy.yml deploys on push to main and manual workflow_dispatch. The audit branch is not automatically deployed by the push trigger.
+
+## Validation status
+- GitHub repository access: confirmed.
+- Source file inventory: confirmed.
+- Static counts: completed for five HTML pages except dashboard-specific deep semantic review.
+- Browser screenshot baselines: NOT performed.
+- Browser console: NOT tested.
+- Playwright/mobile viewport tests: NOT performed.
+- HTML/CSS/JS linters: NOT performed.
+- Accessibility audit: NOT performed.
+- Performance measurements: NOT performed.
+- Regression testing: NOT performed.
+
+## Required before behavior-changing refactor
+1. Capture baseline screenshots and interaction inventory in a browser-enabled environment.
+2. Determine which repeated IDs are in active DOM versus inert templates/SVGs.
+3. Establish smoke tests for navigation, embedded demos and dashboard interactions.
+4. Make narrowly scoped changes and compare visual and functional results.
+5. Open a draft PR only after a verified change exists.
+
+No claim of production readiness or zero regression is made.
