@@ -1,0 +1,48 @@
+name: Browser regression comparison
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [audit/conservative-refactor-2026-12-01]
+
+permissions:
+  contents: read
+
+jobs:
+  chromium-baseline-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+      - name: Checkout production baseline
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: baseline
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser testing dependencies
+        run: |
+          python -m pip install playwright==1.56.0 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+      - name: Start independent local web servers
+        run: |
+          python -m http.server 8765 --directory baseline > /tmp/portfolio-baseline.log 2>&1 &
+          python -m http.server 8766 --directory candidate > /tmp/portfolio-candidate.log 2>&1 &
+          sleep 3
+      - name: Compare baseline and candidate in Chromium
+        working-directory: candidate
+        run: python tests/browser_regression.py
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-artifacts
+          path: candidate/browser-test-artifacts/
+          if-no-files-found: warn
