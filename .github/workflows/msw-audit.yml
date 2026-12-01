@@ -1,0 +1,38 @@
+name: MSW research regression audit
+on:
+  pull_request:
+    paths:
+      - 'msw-research/**'
+      - 'tests/msw_browser_audit.py'
+      - '.github/workflows/msw-audit.yml'
+permissions:
+  contents: read
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test-only dependencies
+        run: |
+          python -m pip install playwright==1.51.0 Pillow==11.1.0
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Compare baseline and candidate
+        run: python tests/msw_browser_audit.py --baseline "${{ github.event.pull_request.base.sha }}" --browsers ${{ matrix.browser }}
+      - name: Upload test report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: msw-audit-${{ matrix.browser }}
+          path: audit-output/
+          if-no-files-found: warn
