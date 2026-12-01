@@ -17,7 +17,7 @@ This report is a preliminary source inspection, **not** a completed browser regr
 ## Findings
 | Severity | Finding | Evidence | Recommendation |
 | --- | --- | --- | --- |
-| High (potential) | Repeated ID values in dashboard | 'm', 'c', 'journey', 'failures', 'facilitymap', 'contributions' each appear more than once in source | Inspect DOM contexts and script references; resolve only actual conflicting IDs |
+| Medium (requires runtime confirmation) | Dashboard dynamically generates navigation and section IDs | Text matches for journey/failures/facilitymap/contributions occur in JavaScript; these are not evidence of duplicate DOM IDs | Verify runtime DOM IDs in browser before modifying |
 | Medium | Inline event handlers | 21 onclick attributes in index.html and 46 in msw-research/index.html | Inventory behavior and gradually replace only with tested listeners |
 | Medium | Override complexity | 81 !important occurrences in index.html | Review cascade and remove only demonstrably redundant declarations |
 | Medium | Fragmented styling | 15 style blocks in dashboard; 4 in In Phase | Preserve cascade order if consolidating |
@@ -27,14 +27,20 @@ This report is a preliminary source inspection, **not** a completed browser regr
 ## Deployment
 The workflow .github/workflows/deploy.yml deploys on push to main and manual workflow_dispatch. The audit branch is not automatically deployed by the push trigger.
 
+## Refactoring and test infrastructure added
+- Consolidated the In Phase and ModuForge stylesheet blocks without changing declaration order.
+- Added tests/static_smoke.py to inspect actual parsed HTML IDs, local links, embedded JSON and JavaScript syntax.
+- Added a pull-request/branch GitHub Actions smoke-test workflow; no successful CI run has yet been observed.
+- The earlier claim of six duplicated dashboard IDs was a false positive caused by matching JavaScript source text as HTML; this report corrects that claim.
+
 ## Validation status
 - GitHub repository access: confirmed.
 - Source file inventory: confirmed.
-- Static counts: completed for five HTML pages except dashboard-specific deep semantic review.
+- Static counts: completed for all five HTML pages; duplicate ID findings from source regex were not confirmed in actual HTML DOM.
 - Browser screenshot baselines: NOT performed.
 - Browser console: NOT tested.
 - Playwright/mobile viewport tests: NOT performed.
-- HTML/CSS/JS linters: NOT performed.
+- HTML/CSS/JS linters: NOT performed. Static smoke script added but execution results not yet verified.
 - Accessibility audit: NOT performed.
 - Performance measurements: NOT performed.
 - Regression testing: NOT performed.
