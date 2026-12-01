@@ -4,10 +4,12 @@
 <title>in phase — food, movement & women's health</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
+
 :root{--ink:#422f39;--muted:#705c65;--rose:#b77e8d;--deep:#75475b;--line:#e4d3d0;--paper:#faf6f3;--soft:#f2e4e2;--peach:#f6e8dd;--lav:#eee5ea}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 'DM Sans',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}a{color:inherit}header,main,footer{max-width:1090px;margin:auto;padding:22px clamp(18px,4vw,46px)}header{display:flex;justify-content:space-between;align-items:center;gap:15px}header a{text-decoration:none;font-size:13px}.brand{font:600 26px 'Playfair Display',Georgia,serif}.brand span{color:#a85d77}
 h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.16}h1{font-size:clamp(44px,7vw,74px);letter-spacing:-.045em;margin:14px 0}h1 em{color:#a35d75;font-style:normal}h2{font-size:clamp(29px,4vw,43px);letter-spacing:-.035em;margin:7px 0 12px}h3{font-size:24px;margin:0 0 7px}.eyebrow{text-transform:uppercase;font-size:12px;letter-spacing:.12em;font-weight:700;color:#865467}.lead{font-size:18px;color:#644c56;max-width:670px}.intro{background:linear-gradient(125deg,#ead0d4,#f8e8de 65%,#ece0e5);border-radius:26px;padding:clamp(25px,5vw,55px)}.intro p{max-width:710px}.panel{padding:40px 0}.controls,.dietrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.choice{min-height:48px;padding:11px 18px;border:1.5px solid #ad8591;background:#fffaf8;color:var(--ink);border-radius:100px;font-weight:700}.choice[aria-pressed=true],.action{background:var(--deep);border-color:var(--deep);color:white}.choice:focus-visible,.action:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b17a55;outline-offset:3px}.helper{font-size:14px;color:var(--muted);margin:8px 0 0}.fields{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0}.field{display:grid;gap:6px;font-size:14px;font-weight:700;flex:1;min-width:165px}.field input{background:white;border:1.5px solid #cbaaaf;border-radius:12px;min-height:48px;padding:10px 12px;width:100%;color:var(--ink)}.action{border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700}.action.ghost{background:transparent;color:var(--deep);border:1px solid #bb91a0}.notice{margin-top:16px;background:#f5e4e1;border-left:4px solid var(--rose);padding:12px 16px;border-radius:0 11px 11px 0;font-size:14px}.output{margin-top:22px;scroll-margin-top:20px}.result-head{padding:24px;background:#fffdfb;border:1px solid var(--line);border-radius:20px}.tag{display:inline-block;padding:5px 11px;background:#f1e1e3;border-radius:100px;font-size:12px;font-weight:700;color:#694452}.phase{font:600 clamp(27px,5vw,42px) 'Playfair Display',Georgia,serif;margin:8px 0}.explain{margin:8px 0 0;color:#654f57}.section-intro{max-width:750px;color:var(--muted)}.foodgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.food-card,.simple-card{background:#fffdfb;border:1px solid var(--line);border-radius:19px;padding:24px}.food-card:nth-child(2){background:var(--peach)}.food-card .label{font-size:12px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:#90576c}.food-card ul,.simple-card ul{margin:12px 0 0;padding-left:20px}.food-card li,.simple-card li{margin:7px 0}.why{background:#f3e7e8;border-radius:12px;padding:13px 15px;margin-top:15px;font-size:14px;line-height:1.55}.why strong{display:block;margin-bottom:3px}.simple-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.simple-card:nth-child(2){background:#f3e9ec}.simple-card p{margin:8px 0}.muted{color:var(--muted)}.note{font-size:13px;color:var(--muted)}.next{background:var(--lav);padding:25px;border-radius:18px;margin:32px 0}.hidden{display:none!important}footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding-bottom:35px}footer a{margin-right:14px}details{margin-top:14px}summary{cursor:pointer;font-weight:700}@media(max-width:660px){.foodgrid,.simple-grid{grid-template-columns:1fr}.controls,.dietrow{display:grid;grid-template-columns:1fr 1fr}.choice{text-align:left;padding:11px 13px}.fields{display:grid}.field{min-width:0}h1{font-size:46px}.food-card,.simple-card{padding:20px}}@media(max-width:390px){.controls,.dietrow{grid-template-columns:1fr}header{align-items:flex-start}}
-</style><style id="body-guide-polish">
+
+
 .body-card{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center;background:#f4e9e8;border:1px solid #e6cfd2;border-radius:22px;padding:26px;margin-top:20px}
 .body-visual{display:grid;place-items:center;min-height:190px}
 .body-orbit{height:158px;width:158px;border-radius:50%;background:conic-gradient(#b98295 0 25%,#e1b8ab 25% 50%,#d5bdcc 50% 75%,#b3a4bb 75% 100%);position:relative;border:9px solid #fffaf7;box-shadow:0 6px 24px #57344413;display:grid;place-items:center}
@@ -23,7 +25,8 @@ section.panel{scroll-margin-top:24px}
 .quick-links a{border:1px solid #b88998;border-radius:999px;text-decoration:none;padding:8px 14px;background:#fff9f7;font-size:13px;font-weight:700}
 .quick-links a:hover{background:#f4dee3}
 @media(max-width:660px){.body-card{grid-template-columns:1fr;padding:19px;gap:0}.body-visual{min-height:130px}.body-orbit{width:118px;height:118px}.body-orbit:after{inset:29px}.body-orbit span{font-size:14px}.quick-links{gap:8px}}
-</style><style id="menopause-support-styles">
+
+
 .support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
 .support-card{background:#fffdfb;border:1px solid #e4d3d0;border-radius:18px;padding:23px}
 .support-card:nth-child(3n+2){background:#f5e9e8}
@@ -36,7 +39,8 @@ section.panel{scroll-margin-top:24px}
 .support-care h3{margin:0 0 9px}
 .support-care p{margin:0}
 @media(max-width:660px){.support-grid{grid-template-columns:1fr}.support-card{padding:19px}}
-</style><style id="over-sixty-accessibility">
+
+
 .senior-shortcut{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
 .senior-link,.large-text-btn{background:#fffdfb;color:#70455a;border:1px solid #aa7a8f;border-radius:12px;font-size:15px;font-weight:700;padding:11px 15px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}
 .senior-link:hover,.large-text-btn:hover{background:#f7ebeb}
@@ -48,6 +52,7 @@ section.panel{scroll-margin-top:24px}
 .large-type .choice{font-size:18px}
 .large-type a:focus-visible,.senior-link:focus-visible,.large-text-btn:focus-visible{outline:3px solid #95637b;outline-offset:3px}
 @media(max-width:660px){.senior-shortcut{display:grid;grid-template-columns:1fr 1fr}.senior-link,.large-text-btn{font-size:14px;justify-content:center;text-align:center;padding:10px}.large-type .support-card h3{font-size:25px}}
+
 </style></head>
 <body><header><a class="brand" href="./">in <span>phase.</span></a><a href="../#lab">← portfolio</a></header>
 <main>
