@@ -15,4 +15,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Check public HTML for security regressions
-        run: python3 tests/security_smoke.py
+        run: |
+          python3 tests/security_smoke.py
+          python3 -m unittest discover -s tests -p '*_test.py'
