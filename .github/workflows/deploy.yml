@@ -15,16 +15,34 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run static security checks
+        run: python3 tests/security_smoke.py
+      - name: Prepare allowlisted website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          for page in engineering-capability in-phase moduforge msw-research; do
+            mkdir -p "_site/$page"
+            cp "$page/index.html" "_site/$page/index.html"
+          done
+          cp -R assets _site/assets
+          touch _site/.nojekyll
+          test ! -e _site/.github
+          test ! -e _site/tests
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload static website
+      - name: Upload static website only
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
