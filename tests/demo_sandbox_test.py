@@ -20,8 +20,10 @@ class DemoSandboxTests(unittest.TestCase):
 
     def test_storage_bridge_is_scoped(self):
         for token in ("event.source!==frame.contentWindow", "event.origin!=='null'",
-                      "demoStorageKeys[frame.dataset.demo]!==msg.key",
-                      "msg.value.length>30000"):
+                      "activeKey!==msg.key",
+                      "safeValue=normalizedDemoValue(activeKey,msg.value)",
+                      "raw.length>30000",
+                      "savedLiteral=JSON.stringify(initial).replace(/</g"):
             self.assertIn(token, HOME)
 
     def test_embedded_demos_have_expected_script_shape(self):
