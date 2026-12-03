@@ -402,23 +402,43 @@ document.querySelectorAll('[data-college]').forEach(el=>el.addEventListener('cli
 // Sandboxed srcdoc demos have opaque origins: keep their two small demo preferences
 // in the parent without giving the iframe same-origin access or parent DOM access.
 const demoStorageKeys={'food-tinder':'eat-pune-v1','tidify':'tidify_demo_bookings'};
+function normalizedDemoValue(key,raw){
+  if(typeof raw!=='string'||raw.length>30000)return null;
+  let value;
+  try{value=JSON.parse(raw)}catch(_){return null}
+  if(key==='eat-pune-v1'){
+    if(!value||typeof value!=='object'||Array.isArray(value))return null;
+    const clean=list=>Array.isArray(list)?list.slice(0,100).filter(x=>typeof x==='string'&&x.length<=150&&!/[<>]/.test(x)):[];
+    return JSON.stringify({liked:clean(value.liked),later:clean(value.later)});
+  }
+  if(key==='tidify_demo_bookings'){
+    if(!Array.isArray(value))return null;
+    const times=['07:00','09:00','11:00','13:00','15:00','17:00','19:00'];
+    return JSON.stringify(value.slice(0,200).filter(x=>x&&typeof x==='object'&&Number.isInteger(x.machine)&&x.machine>=0&&x.machine<=2&&typeof x.day==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x.day)&&times.includes(x.time)).map(x=>({machine:x.machine,day:x.day,time:x.time})));
+  }
+  return null;
+}
 function isolatedDemoHtml(name,html){
   const key=demoStorageKeys[name];
   if(!key)return html;
   let initial=null;
-  try{initial=localStorage.getItem(key)}catch(_){}
-  const prelude='const localStorage={getItem:function(k){return k==='+JSON.stringify(key)+'?'+JSON.stringify(initial)+':null},setItem:function(k,v){if(k==='+JSON.stringify(key)+')parent.postMessage({type:"portfolio-demo-storage-v1",key:k,value:String(v)},"*")}};';
-  // All bundled demos have one classic inline script. This shim shadows only
-  // localStorage inside that script; it does not grant iframe access to the parent.
+  try{initial=normalizedDemoValue(key,localStorage.getItem(key))}catch(_){}
+  // Escape HTML-sensitive characters before embedding saved data in a script tag.
+  const savedLiteral=JSON.stringify(initial).replace(/</g,'\\u003c');
+  const prelude='const localStorage={getItem:function(k){return k==='+JSON.stringify(key)+'?'+savedLiteral+':null},setItem:function(k,v){if(k==='+JSON.stringify(key)+')parent.postMessage({type:"portfolio-demo-storage-v1",key:k,value:String(v)},"*")}};';
+  // A local in-frame shim preserves tiny demo preferences without same-origin access.
   return html.replace('<script>','<script>'+prelude);
 }
 window.addEventListener('message',event=>{
   const frame=document.getElementById('demoFrame');
   if(event.source!==frame.contentWindow||event.origin!=='null')return;
   const msg=event.data;
-  if(!msg||msg.type!=='portfolio-demo-storage-v1'||typeof msg.value!=='string'||msg.value.length>30000)return;
-  if(demoStorageKeys[frame.dataset.demo]!==msg.key)return;
-  try{localStorage.setItem(msg.key,msg.value)}catch(_){}
+  if(!msg||msg.type!=='portfolio-demo-storage-v1'||typeof msg.value!=='string')return;
+  const activeKey=demoStorageKeys[frame.dataset.demo];
+  if(!activeKey||activeKey!==msg.key)return;
+  const safeValue=normalizedDemoValue(activeKey,msg.value);
+  if(safeValue===null)return;
+  try{localStorage.setItem(activeKey,safeValue)}catch(_){}
 });
 
 (function(){
