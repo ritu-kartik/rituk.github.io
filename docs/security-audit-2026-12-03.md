@@ -28,3 +28,25 @@ Public, static GitHub Pages portfolio. The primary practical risks are repositor
 
 ## Release decision
 Security changes, including demo sandboxing, remain on a separate branch and draft PR for review. No deployment or merge has been performed by this audit.
+
+
+## Follow-up engineering review (2026-12-03)
+- The parent-facing demo iframe is now sandboxed without `allow-same-origin`, `allow-forms`, or `allow-top-navigation`. This is the critical origin separation: mini-demo JavaScript cannot directly read the parent's DOM, origin storage, or privileged APIs.
+- The two legacy demo storage keys have a small parent-side postMessage bridge. Messages are accepted only from the current iframe window with opaque origin `null`, matching the active demo's allowlisted key, and only after normalization. Tidify data is constrained to machine indices 0–2, seven fixed time slots and ISO-shaped dates; Food Tinder lists are bounded strings. Saved values are HTML-script escaped before constructing `srcdoc`.
+- Browser tests now cover all seven demo routes, iframe parent-DOM isolation, actual saved choices/bookings, malicious persisted HTML, and an initial dashboard fragment/search injection probe.
+- Source-level DOM injection review: the research dashboard has many `innerHTML` and `insertAdjacentHTML` renderers, but examined free-text inputs (`recordsource`, `failurefilter`, `plantsearch`, atlas and navigation search) do not feed raw user input to HTML renderers. The source field only gates chart updates and searches filter fixed data. The page's hash is used to select known section IDs. These are scoped findings, not a formal proof that all 780 KB of code is XSS-free.
+- Deployment pipeline actions and the research audit workflow use immutable SHA references; checkout credentials are not persisted. Removed manual `workflow_dispatch` from Pages deployment so publication starts only from a push to `main`.
+
+## Required owner-side GitHub configuration
+The GitHub API reports `main` is **not protected**, and the rulesets collection is empty as of this review. This is the remaining highest-priority repository risk.
+
+1. [Repository settings: Branches](https://github.com/ritu-kartik/rituk.github.io/settings/branches): add a rule targeting `main`; require pull requests and successful status checks, block force pushes and deletion. If acting as the sole maintainer, a mandatory second-person approval can make merging impractical; choose review requirements accordingly.
+2. [Repository settings: Environments](https://github.com/ritu-kartik/rituk.github.io/settings/environments): restrict the `github-pages` deployment environment to `main`, so alternate branches cannot publish.
+3. [GitHub account security](https://github.com/settings/security): enable a passkey/security key and 2FA; review sessions, access tokens, authorized apps and SSH keys.
+4. [Repository settings: Pages](https://github.com/ritu-kartik/rituk.github.io/settings/pages): verify the publishing source is GitHub Actions and HTTPS is enforced.
+5. Enable GitHub vulnerability reporting and secret scanning alerts where available. Review repository collaborators and third-party GitHub Apps for unnecessary access.
+
+This integration can edit repository files and workflows, but cannot change protected-branch, environment, or account security settings. Their successful application **has not been verified**.
+
+## Scope of security claim
+No security audit can guarantee an invulnerable site. A static site has no application password store or server-side database to compromise, but a stolen GitHub account or a malicious deployment could still replace its public content. The deployed site needs monitoring and security updates when new code or external services are added.
