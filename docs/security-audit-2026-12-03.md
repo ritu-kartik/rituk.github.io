@@ -27,7 +27,7 @@ Public, static GitHub Pages portfolio. The primary practical risks are repositor
 - Do not publish secrets in client-side HTML/JS. Anything sent to a browser is public.
 
 ## Release decision
-Security changes, including demo sandboxing, remain on a separate branch and draft PR for review. No deployment or merge has been performed by this audit.
+The original security changes were merged in PR #3 and deployed successfully. The follow-up changes to secret-file checks and input-path regression coverage are proposed separately in PR #4; these are not yet published.
 
 
 ## Follow-up engineering review (2026-12-03)
@@ -50,3 +50,13 @@ This integration can edit repository files and workflows, but cannot change prot
 
 ## Scope of security claim
 No security audit can guarantee an invulnerable site. A static site has no application password store or server-side database to compromise, but a stolen GitHub account or a malicious deployment could still replace its public content. The deployed site needs monitoring and security updates when new code or external services are added.
+
+
+## Follow-up review: 2026-12-03
+
+- Confirmed from the GitHub API that security PR #3 is merged, and that a subsequent GitHub Pages deployment completed successfully.
+- **Concrete defect corrected in PR #4:** the filename pattern in `tests/security_smoke.py` used excess backslashes; its regex did not detect ordinary `.env` and credential filenames as intended. Added dedicated positive and negative unit tests.
+- The security test workflow previously ran on pull requests and only the old security branch, not ordinary pushes to production. PR #4 changes it to also run on `main` pushes.
+- Expanded Chromium regression probes to send markup-shaped input through the dashboard location and source fields and the In Phase view URL. These are safeguards against regression; a static source review found no confirmed direct user-input-to-HTML execution route in those fields.
+- GitHub repository rulesets list was empty when checked. The integration's branch-protection endpoint returned HTTP 403, so actual branch-protection settings could **not** be independently verified on this pass. Account 2FA/passkey status is likewise inaccessible.
+- Security-critical owner actions remain: [configure a main branch ruleset](https://github.com/ritu-kartik/rituk.github.io/settings/rules), [limit github-pages deployments to main](https://github.com/ritu-kartik/rituk.github.io/settings/environments), and [review account authentication and authorized access](https://github.com/settings/security). Require passing `security-smoke` and `demo-browser` checks in the ruleset if offered; add protection to the research audit check as appropriate. Do not claim these controls are enabled until verified.

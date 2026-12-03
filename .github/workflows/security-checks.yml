@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [security/harden-static-site-2026-12-03]
+    branches: [main, 'security/**']
 permissions:
   contents: read
 jobs:

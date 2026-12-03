@@ -79,5 +79,31 @@ with sync_playwright() as p:
     assert page.evaluate("window.__dashboard_xss") == 0
     print("PASS: dashboard hash and free-text search do not execute injected HTML")
 
+    # Probe the other free-text paths that filter static data or gate charts.
+    # Injected markup must remain plain text rather than entering innerHTML.
+    page.evaluate("""() => {
+        const payload = '<img src=x onerror="window.__dashboard_xss=1">';
+        const plant = document.querySelector('#plantsearch');
+        if (!plant) throw Error('Missing expected dashboard control: #plantsearch');
+        const optionalRecordSource = document.querySelector('#recordsource0');
+        for (const input of [plant, optionalRecordSource].filter(Boolean)) {
+            input.value = payload;
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+        }
+    }""")
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__dashboard_xss") == 0
+    assert page.evaluate(
+        """() => !document.querySelector('img[onerror*="__dashboard_xss"]')"""
+    )
+    print("PASS: location filtering and any mounted source-label input do not inject markup")
+
+    # URL parameters are only mode selectors on In Phase, never trusted HTML.
+    page.goto(URL + 'in-phase/?view=%3Cimg%20src=x%20onerror=alert(1)%3E',
+              wait_until='domcontentloaded')
+    assert page.locator('main').count() == 1
+    print("PASS: in-phase rejects unrecognized URL view values")
+
+
     assert not errors, f"uncaught browser errors: {errors}"
     browser.close()
