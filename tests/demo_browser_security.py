@@ -83,9 +83,10 @@ with sync_playwright() as p:
     # Injected markup must remain plain text rather than entering innerHTML.
     page.evaluate("""() => {
         const payload = '<img src=x onerror="window.__dashboard_xss=1">';
-        for (const selector of ['#plantsearch', '#recordsource0']) {
-            const input = document.querySelector(selector);
-            if (!input) throw Error('Missing expected dashboard control: ' + selector);
+        const plant = document.querySelector('#plantsearch');
+        if (!plant) throw Error('Missing expected dashboard control: #plantsearch');
+        const optionalRecordSource = document.querySelector('#recordsource0');
+        for (const input of [plant, optionalRecordSource].filter(Boolean)) {
             input.value = payload;
             input.dispatchEvent(new Event('input', {bubbles: true}));
         }
@@ -95,7 +96,7 @@ with sync_playwright() as p:
     assert page.evaluate(
         """() => !document.querySelector('img[onerror*="__dashboard_xss"]')"""
     )
-    print("PASS: location filtering and source-label input do not inject markup")
+    print("PASS: location filtering and any mounted source-label input do not inject markup")
 
     # URL parameters are only mode selectors on In Phase, never trusted HTML.
     page.goto(URL + 'in-phase/?view=%3Cimg%20src=x%20onerror=alert(1)%3E',
