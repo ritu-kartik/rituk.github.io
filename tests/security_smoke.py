@@ -61,6 +61,24 @@ def main():
         if re.search(r"<script\b[^>]*\bsrc\s*=", text, re.I):
             issues.append(f"{path}: external script detected; review and allowlist explicitly")
         print(f"Scanned {path}: {parsed.frames} iframe(s)")
+    # This is a public GitHub repository: files not deployed to Pages are still
+    # visible through GitHub. Scan all checked-in text, not only served pages.
+    secret_filename = re.compile(r"(?:^|/)(?:\\.env(?:\\.[^/]+)?|id_rsa|id_ed25519|credentials\\.json|service-account\\.json|[^/]+\\.(?:pem|p12|pfx|key))$", re.I)
+    for source in ROOT.rglob("*"):
+        if not source.is_file() or ".git" in source.relative_to(ROOT).parts:
+            continue
+        name = source.relative_to(ROOT).as_posix()
+        if secret_filename.search(name):
+            issues.append(f"{name}: sensitive-looking filename should not be committed")
+        if source.stat().st_size > 5000000:
+            continue
+        try:
+            content = source.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for pattern, label in SENSITIVE:
+            if pattern.search(content):
+                issues.append(f"{name}: possible {label} in public repository")
     for issue in issues:
         print("FAIL: " + issue, file=sys.stderr)
     if issues:
