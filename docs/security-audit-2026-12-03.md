@@ -6,7 +6,7 @@ Public, static GitHub Pages portfolio. The primary practical risks are repositor
 ## Findings grounded in inspected source
 - The current deployment workflow uploads the entire checkout directory with `path: .`. This can unintentionally publish repository test files or future non-site files. **Fixed in this branch:** explicit allowlist of HTML pages and `assets/` into `_site/`; no `.github/` or `tests/` in the deploy artifact.
 - Existing deployment uses limited `contents: read`, `pages: write`, and `id-token: write` permissions, which are appropriate for GitHub Pages; retained.
-- The homepage uses six embedded HTML mini-demos loaded into an `iframe` via `srcdoc`, plus a local engineering-capability page. The iframe currently has no sandbox attribute. Two embedded demos use localStorage; simply adding an opaque-origin sandbox would break them. **Not changed in this pass**. Recommended next step: move demos to isolated origins or adapt storage before enabling restrictive sandbox permissions; test all interactive flows.
+- The homepage uses six embedded HTML mini-demos loaded into an `iframe` via `srcdoc`, plus a local engineering-capability page. **Addressed in this branch:** the iframe now has an opaque-origin sandbox with script, download and popup capabilities, but without same-origin, form submission, or top-level navigation permissions. Two embedded demos retain their existing saved preferences through a parent-mediated, allowlisted storage bridge. The parent checks the sender window, opaque origin, active demo key and payload length. Browser verification remains necessary for all demo flows.
 - Homepage and research dashboard generate HTML with `innerHTML`. Some generated markup is static data and some is derived from application state. No exploitable injection has been demonstrated. Audit every data path before claiming XSS safety; prefer `textContent` for text.
 - The site currently uses inline JavaScript and inline event handlers. A strong CSP disallowing inline scripts would break the site. GitHub Pages does not expose arbitrary custom HTTP response headers through the repository; a meta CSP is not equivalent to all response-header protections. **Do not add a misleading or breaking CSP without refactoring and browser validation.**
 - All inspected `target="_blank"` anchor tags already contain `rel="noopener"`. No `javascript:` URLs or external `script src` tags were found in the five public HTML pages.
@@ -27,4 +27,4 @@ Public, static GitHub Pages portfolio. The primary practical risks are repositor
 - Do not publish secrets in client-side HTML/JS. Anything sent to a browser is public.
 
 ## Release decision
-Security changes remain on a separate branch and draft PR for review. No deployment or merge has been performed by this audit.
+Security changes, including demo sandboxing, remain on a separate branch and draft PR for review. No deployment or merge has been performed by this audit.
