@@ -2,7 +2,6 @@ name: Deploy portfolio to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
   pages: write
@@ -15,16 +14,34 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload static website
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          path: .
+          persist-credentials: false
+      - name: Run static security checks
+        run: python3 tests/security_smoke.py
+      - name: Prepare allowlisted website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          for page in engineering-capability in-phase moduforge msw-research; do
+            mkdir -p "_site/$page"
+            cp "$page/index.html" "_site/$page/index.html"
+          done
+          cp -R assets _site/assets
+          touch _site/.nojekyll
+          test ! -e _site/.github
+          test ! -e _site/tests
+      - name: Configure Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+      - name: Upload static website only
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: _site
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
