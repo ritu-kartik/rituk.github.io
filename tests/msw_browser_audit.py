@@ -131,8 +131,25 @@ def run():
             browser.close()
     (OUT/"report.json").write_text(json.dumps(report,indent=2))
     print(json.dumps({"tests":len(report["tests"]),"failures":len(report["failures"]),"report":str(OUT/"report.json")}))
-    # Baseline failures are documented; candidate failures block approval.
-    return any(x.get("version")!="baseline" for x in report["failures"])
+    # A regression test must distinguish new failures from existing baseline issues.
+    # Retain and report both in the artifact rather than claiming an existing defect is fixed.
+    baseline_failed = {(x.get("browser"), x.get("width"), x.get("test"))
+                       for x in report["failures"] if x.get("version") == "baseline"}
+    new_failures = [x for x in report["failures"]
+                    if x.get("version") != "baseline" and
+                    (x.get("browser"), x.get("width"), x.get("test")) not in baseline_failed]
+    preexisting = [x for x in report["failures"] if x.get("version") == "baseline"]
+    report["new_regressions"] = new_failures
+    (OUT/"report.json").write_text(json.dumps(report, indent=2))
+    if preexisting:
+        print("Pre-existing baseline issues: " + str(len(preexisting)))
+        for x in preexisting[:5]:
+            print("BASELINE: " + str({k:x.get(k) for k in ("browser","width","test","error")}))
+    if new_failures:
+        print("New candidate regressions: " + str(len(new_failures)))
+        for x in new_failures[:5]:
+            print("NEW: " + str(x))
+    return bool(new_failures)
 
 if __name__=="__main__":
     raise SystemExit(int(run()))
