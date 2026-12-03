@@ -402,15 +402,15 @@ document.querySelectorAll('[data-college]').forEach(el=>el.addEventListener('cli
 // Sandboxed srcdoc demos have opaque origins: keep their two small demo preferences
 // in the parent without giving the iframe same-origin access or parent DOM access.
 const demoStorageKeys={'food-tinder':'eat-pune-v1','tidify':'tidify_demo_bookings'};
-function isolatedDemoHtml(name){
+function isolatedDemoHtml(name,html){
   const key=demoStorageKeys[name];
-  if(!key)return demos[name];
+  if(!key)return html;
   let initial=null;
   try{initial=localStorage.getItem(key)}catch(_){}
   const prelude='const localStorage={getItem:function(k){return k==='+JSON.stringify(key)+'?'+JSON.stringify(initial)+':null},setItem:function(k,v){if(k==='+JSON.stringify(key)+')parent.postMessage({type:"portfolio-demo-storage-v1",key:k,value:String(v)},"*")}};';
   // All bundled demos have one classic inline script. This shim shadows only
   // localStorage inside that script; it does not grant iframe access to the parent.
-  return demos[name].replace('<script>','<script>'+prelude);
+  return html.replace('<script>','<script>'+prelude);
 }
 window.addEventListener('message',event=>{
   const frame=document.getElementById('demoFrame');
@@ -433,7 +433,7 @@ window.addEventListener('message',event=>{
    if(!view.classList.contains('active')){previousHash=name==='engineering-capability'?'#work':'#lab';}
    view.classList.add('active');view.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
    heading.textContent=labels[name]||name;
-   if(frame.dataset.demo!==name){frame.removeAttribute('srcdoc');frame.removeAttribute('src');if(name==='engineering-capability'){frame.src='./engineering-capability/';}else{frame.srcdoc=isolatedDemoHtml(name);}frame.dataset.demo=name;frame.title=heading.textContent;}
+   if(frame.dataset.demo!==name){frame.removeAttribute('srcdoc');frame.removeAttribute('src');if(name==='engineering-capability'){frame.src='./engineering-capability/';}else{frame.srcdoc=isolatedDemoHtml(name,demos[name]);}frame.dataset.demo=name;frame.title=heading.textContent;}
   }else{
    if(view.classList.contains('active')){view.classList.remove('active');view.setAttribute('aria-hidden','true');document.body.style.overflow='';frame.removeAttribute('srcdoc');frame.removeAttribute('src');frame.dataset.demo='';}
   }
