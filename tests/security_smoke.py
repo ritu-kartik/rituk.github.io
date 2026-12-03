@@ -63,7 +63,7 @@ def main():
         print(f"Scanned {path}: {parsed.frames} iframe(s)")
     # This is a public GitHub repository: files not deployed to Pages are still
     # visible through GitHub. Scan all checked-in text, not only served pages.
-    secret_filename = re.compile(r"(?:^|/)(?:\\.env(?:\\.[^/]+)?|id_rsa|id_ed25519|credentials\\.json|service-account\\.json|[^/]+\\.(?:pem|p12|pfx|key))$", re.I)
+    secret_filename = re.compile(r"(?:^|/)(?:\.env(?:\.[^/]+)?|id_rsa|id_ed25519|credentials\.json|service-account\.json|[^/]+\.(?:pem|p12|pfx|key))$", re.I)
     for source in ROOT.rglob("*"):
         if not source.is_file() or ".git" in source.relative_to(ROOT).parts:
             continue
