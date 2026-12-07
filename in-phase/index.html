@@ -48,6 +48,25 @@ section.panel{scroll-margin-top:24px}
 .large-type .choice{font-size:18px}
 .large-type a:focus-visible,.senior-link:focus-visible,.large-text-btn:focus-visible{outline:3px solid #95637b;outline-offset:3px}
 @media(max-width:660px){.senior-shortcut{display:grid;grid-template-columns:1fr 1fr}.senior-link,.large-text-btn{font-size:14px;justify-content:center;text-align:center;padding:10px}.large-type .support-card h3{font-size:25px}}
+
+/* Responsive finishing pass */
+*,*::before,*::after{min-width:0}
+img,video,iframe,svg{max-width:100%}
+img,video{height:auto}
+body{overflow-x:clip}
+p,li,a,button{overflow-wrap:break-word}
+:where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #815a68;outline-offset:3px}
+@media(pointer:coarse){:where(button,select,textarea,input:not([type="checkbox"],[type="radio"]),[role="button],a){min-height:44px}}
+@media(max-width:660px){
+ .wrap,main,section{min-width:0;max-width:100%}
+ .food-card,.simple-card,.next{overflow-wrap:anywhere}
+ input,select,textarea{max-width:100%;font-size:16px}
+}
+@media(max-width:390px){
+ .wrap{padding-inline:16px}
+ h1{font-size:clamp(36px,10vw,44px)}
+ .controls,.dietrow{grid-template-columns:minmax(0,1fr)}
+}
 </style></head>
 <body><header><a class="brand" href="./">in <span>phase.</span></a><a href="../#lab">← portfolio</a></header>
 <main>
