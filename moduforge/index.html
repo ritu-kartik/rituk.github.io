@@ -20,6 +20,27 @@ h1 em,h2 em{color:#527663;font-style:normal}
 .step-home{background:linear-gradient(120deg,#d9e3d7,#e8dfcc);border-radius:16px}
 .feature{border-top-color:#81998d}
 .ask{background:#dce6df;border-radius:16px}
+
+/* Responsive finishing pass */
+*,*::before,*::after{min-width:0}
+img,video,iframe,svg{max-width:100%}
+img,video{height:auto}
+body{overflow-x:clip}
+p,li,a,button{overflow-wrap:break-word}
+:where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #815a68;outline-offset:3px}
+@media(pointer:coarse){:where(button,select,textarea,input:not([type="checkbox"],[type="radio"]),[role="button],a){min-height:44px}}
+@media(max-width:720px){
+ .wrap,main,section{min-width:0;max-width:100%}
+ .step-home,.problem,.steps,.principles{min-width:0}
+ .step,.feature{overflow-wrap:anywhere}
+}
+@media(max-width:450px){
+ .wrap{padding-inline:16px}
+ .hero h1{font-size:clamp(40px,11vw,58px)}
+ .actions{display:flex;flex-direction:column;align-items:stretch}
+ .actions .btn{width:100%;justify-content:center}
+ footer{overflow-wrap:anywhere}
+}
 </style></head><body>
 <header><a class="brand" href="./">moduforge ai.</a><a class="navlink" href="../#lab">← back to ritu's portfolio</a></header>
 <main>
